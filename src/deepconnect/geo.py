@@ -1,0 +1,738 @@
+"""Geographic region, country, and US subregion codes used by AtomOS."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+NAMES: dict[str, str] = {
+    "ZZ": "None / Default",
+    "LL": "Direct Access",
+    "ANY": "Any Country",
+    "AMER": "---America---",
+    "ASIA": "---Asia---",
+    "AFRI": "---Africa---",
+    "EURO": "---Europe---",
+    "OCEA": "---Oceania---",
+    "AMN": "North America",
+    "AMC": "the Caribbean",
+    "AMM": "Central America",
+    "AMS": "South America",
+    "ASC": "Central Asia",
+    "ASE": "East Asia",
+    "ASW": "West Asia",
+    "ASS": "South Asia",
+    "ASD": "Southeast Asia",
+    "AFN": "North Africa",
+    "AFM": "Middle Africa",
+    "AFE": "East Africa",
+    "AFW": "West Africa",
+    "AFS": "South Africa",
+    "EUN": "North Europe",
+    "EUE": "East Europe",
+    "EUW": "West Europe",
+    "EUS": "South Europe",
+    "OCP": "Polynesia",
+    "OCA": "Australia & New Zealand",
+    "OCM": "Melanesia",
+    "OCN": "Micronesia",
+    "AD": "Andorra",
+    "AE": "United Arab Emirates",
+    "AF": "Afghanistan",
+    "AG": "Antigua and Barbuda",
+    "AI": "Anguilla",
+    "AL": "Albania",
+    "AM": "Armenia",
+    "AO": "Angola",
+    "AR": "Argentina",
+    "AS": "American Samoa",
+    "AT": "Austria",
+    "AU": "Australia",
+    "AW": "Aruba",
+    "AX": "Åland Islands",
+    "AZ": "Azerbaijan",
+    "BA": "Bosnia and Herzegovina",
+    "BB": "Barbados",
+    "BD": "Bangladesh",
+    "BE": "Belgium",
+    "BF": "Burkina Faso",
+    "BG": "Bulgaria",
+    "BH": "Bahrain",
+    "BI": "Burundi",
+    "BJ": "Benin",
+    "BL": "Saint Barthélemy",
+    "BM": "Bermuda",
+    "BN": "Brunei Darussalam",
+    "BO": "Bolivia",
+    "BQ": "Bonaire, Sint Eustatius and Saba",
+    "BR": "Brazil",
+    "BS": "Bahamas",
+    "BT": "Bhutan",
+    "BW": "Botswana",
+    "BY": "Belarus",
+    "BZ": "Belize",
+    "CA": "Canada",
+    "CC": "Cocos (Keeling) Islands",
+    "CD": "Congo, Democratic Republic of the",
+    "CF": "Central African Republic",
+    "CG": "Congo",
+    "CH": "Switzerland",
+    "CI": "Côte d'Ivoire",
+    "CK": "Cook Islands",
+    "CL": "Chile",
+    "CM": "Cameroon",
+    "CN": "China",
+    "CO": "Colombia",
+    "CR": "Costa Rica",
+    "CU": "Cuba",
+    "CV": "Cabo Verde",
+    "CW": "Curaçao",
+    "CX": "Christmas Island",
+    "CY": "Cyprus",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "DJ": "Djibouti",
+    "DK": "Denmark",
+    "DM": "Dominica",
+    "DO": "Dominican Republic",
+    "DZ": "Algeria",
+    "EC": "Ecuador",
+    "EE": "Estonia",
+    "EG": "Egypt",
+    "ER": "Eritrea",
+    "ES": "Spain",
+    "ET": "Ethiopia",
+    "FI": "Finland",
+    "FJ": "Fiji",
+    "FK": "Falkland Islands (Malvinas)",
+    "FM": "Micronesia (Federated States of)",
+    "FO": "Faroe Islands",
+    "FR": "France",
+    "GA": "Gabon",
+    "GB": "United Kingdom of Great Britain and Northern Ireland",
+    "GD": "Grenada",
+    "GE": "Georgia",
+    "GF": "French Guiana",
+    "GG": "Guernsey",
+    "GH": "Ghana",
+    "GI": "Gibraltar",
+    "GL": "Greenland",
+    "GM": "Gambia",
+    "GN": "Guinea",
+    "GP": "Guadeloupe",
+    "GQ": "Equatorial Guinea",
+    "GR": "Greece",
+    "GS": "South Georgia and the South Sandwich Islands",
+    "GT": "Guatemala",
+    "GU": "Guam",
+    "GW": "Guinea-Bissau",
+    "GY": "Guyana",
+    "HK": "Hong Kong (China)",
+    "HN": "Honduras",
+    "HR": "Croatia",
+    "HT": "Haiti",
+    "HU": "Hungary",
+    "ID": "Indonesia",
+    "IE": "Ireland",
+    "IL": "Israel",
+    "IM": "Isle of Man",
+    "IN": "India",
+    "IO": "British Indian Ocean Territory",
+    "IQ": "Iraq",
+    "IR": "Iran",
+    "IS": "Iceland",
+    "IT": "Italy",
+    "JE": "Jersey",
+    "JM": "Jamaica",
+    "JO": "Jordan",
+    "JP": "Japan",
+    "KE": "Kenya",
+    "KG": "Kyrgyzstan",
+    "KH": "Cambodia",
+    "KI": "Kiribati",
+    "KM": "Comoros",
+    "KN": "Saint Kitts and Nevis",
+    "KR": "South Korea",
+    "KW": "Kuwait",
+    "KY": "Cayman Islands",
+    "KZ": "Kazakhstan",
+    "KP": "North korea",
+    "LA": "Lao People's Democratic Republic",
+    "LB": "Lebanon",
+    "LC": "Saint Lucia",
+    "LI": "Liechtenstein",
+    "LK": "Sri Lanka",
+    "LR": "Liberia",
+    "LS": "Lesotho",
+    "LT": "Lithuania",
+    "LU": "Luxembourg",
+    "LV": "Latvia",
+    "LY": "Libya",
+    "MA": "Morocco",
+    "MC": "Monaco",
+    "MD": "Moldova, Republic of",
+    "ME": "Montenegro",
+    "MF": "Saint Martin (French part)",
+    "MG": "Madagascar",
+    "MH": "Marshall Islands",
+    "MK": "North Macedonia",
+    "ML": "Mali",
+    "MM": "Myanmar",
+    "MN": "Mongolia",
+    "MO": "Macao (China)",
+    "MP": "Northern Mariana Islands",
+    "MQ": "Martinique",
+    "MR": "Mauritania",
+    "MS": "Montserrat",
+    "MT": "Malta",
+    "MU": "Mauritius",
+    "MV": "Maldives",
+    "MW": "Malawi",
+    "MX": "Mexico",
+    "MY": "Malaysia",
+    "MZ": "Mozambique",
+    "NA": "Namibia",
+    "NC": "New Caledonia",
+    "NE": "Niger",
+    "NF": "Norfolk Island",
+    "NG": "Nigeria",
+    "NI": "Nicaragua",
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "NP": "Nepal",
+    "NR": "Nauru",
+    "NU": "Niue",
+    "NZ": "New Zealand",
+    "OM": "Oman",
+    "PA": "Panama",
+    "PE": "Peru",
+    "PF": "French Polynesia",
+    "PG": "Papua New Guinea",
+    "PH": "Philippines",
+    "PK": "Pakistan",
+    "PL": "Poland",
+    "PM": "Saint Pierre and Miquelon",
+    "PN": "Pitcairn",
+    "PR": "Puerto Rico",
+    "PS": "Palestine, State of",
+    "PT": "Portugal",
+    "PW": "Palau",
+    "PY": "Paraguay",
+    "QA": "Qatar",
+    "RE": "Réunion",
+    "RO": "Romania",
+    "RS": "Serbia",
+    "RU": "Russian Federation",
+    "RW": "Rwanda",
+    "SA": "Saudi Arabia",
+    "SB": "Solomon Islands",
+    "SC": "Seychelles",
+    "SD": "Sudan",
+    "SE": "Sweden",
+    "SG": "Singapore",
+    "SH": "Saint Helena, Ascension and Tristan da Cunha",
+    "SI": "Slovenia",
+    "SJ": "Svalbard and Jan Mayen",
+    "SK": "Slovakia",
+    "SL": "Sierra Leone",
+    "SM": "San Marino",
+    "SN": "Senegal",
+    "SO": "Somalia",
+    "SR": "Suriname",
+    "SS": "South Sudan",
+    "ST": "Sao Tome and Principe",
+    "SV": "El Salvador",
+    "SX": "Sint Maarten (Dutch part)",
+    "SY": "Syrian Arab Republic",
+    "SZ": "Eswatini",
+    "TC": "Turks and Caicos Islands",
+    "TD": "Chad",
+    "TF": "French Southern Territories",
+    "TG": "Togo",
+    "TH": "Thailand",
+    "TJ": "Tajikistan",
+    "TK": "Togo",
+    "TL": "Timor-Leste",
+    "TM": "Turkmenistan",
+    "TN": "Tunisia",
+    "TO": "Tonga",
+    "TR": "Turkey",
+    "TT": "Trinidad and Tobago",
+    "TV": "Tuvalu",
+    "TW": "Taiwan (China)",
+    "TZ": "Tanzania, United Republic of",
+    "UA": "Ukraine",
+    "UB": "US West",
+    "UC": "US Midwest",
+    "UD": "US Southwest",
+    "UE": "US Northeast",
+    "UF": "US Southeast",
+    "UG": "Uganda",
+    "US": "United States of America",
+    "UY": "Uruguay",
+    "UZ": "Uzbekistan",
+    "VA": "Holy See",
+    "VC": "Saint Vincent and the Grenadines",
+    "VE": "Venezuela",
+    "VG": "Virgin Islands (British)",
+    "VI": "Virgin Islands (U.S.)",
+    "VN": "Vietnam",
+    "VU": "Vanuatu",
+    "WF": "Wallis and Futuna",
+    "WS": "Samoa",
+    "XK": "Kosovo",
+    "YE": "Yemen",
+    "YT": "Mayotte",
+    "ZA": "South Africa",
+    "ZM": "Zambia",
+    "ZW": "Zimbabwe"
+}
+
+COUNTRIES_BY_REGION: dict[str, list[str]] = {
+    "AMN": [
+        "ANY",
+        "BM",
+        "CA",
+        "GL",
+        "MX",
+        "PM",
+        "US",
+        "UB",
+        "UC",
+        "UD",
+        "UE",
+        "UF"
+    ],
+    "AMC": [
+        "ANY",
+        "AG",
+        "AI",
+        "AW",
+        "BB",
+        "BL",
+        "BQ",
+        "BS",
+        "CU",
+        "CW",
+        "DM",
+        "DO",
+        "GD",
+        "GP",
+        "HT",
+        "JM",
+        "KN",
+        "KY",
+        "LC",
+        "MF",
+        "MQ",
+        "MS",
+        "PR",
+        "SX",
+        "TC",
+        "TT",
+        "VC",
+        "VG",
+        "VI"
+    ],
+    "AMM": [
+        "ANY",
+        "BZ",
+        "CR",
+        "GT",
+        "HN",
+        "NI",
+        "PA",
+        "SV"
+    ],
+    "AMS": [
+        "ANY",
+        "AR",
+        "BO",
+        "BR",
+        "CL",
+        "CO",
+        "EC",
+        "FK",
+        "GF",
+        "GS",
+        "GY",
+        "PE",
+        "PY",
+        "SR",
+        "UY",
+        "VE"
+    ],
+    "ASC": [
+        "ANY",
+        "KG",
+        "KZ",
+        "TJ",
+        "TM",
+        "UZ"
+    ],
+    "ASE": [
+        "ANY",
+        "CN",
+        "HK",
+        "JP",
+        "KP",
+        "KR",
+        "MN",
+        "MO",
+        "TW"
+    ],
+    "ASW": [
+        "ANY",
+        "AE",
+        "AM",
+        "AZ",
+        "BH",
+        "IR",
+        "GE",
+        "IL",
+        "IQ",
+        "JO",
+        "KW",
+        "LB",
+        "OM",
+        "PS",
+        "QA",
+        "SA",
+        "SY",
+        "YE"
+    ],
+    "ASS": [
+        "ANY",
+        "AF",
+        "BD",
+        "BT",
+        "IN",
+        "LK",
+        "MV",
+        "NP",
+        "PK"
+    ],
+    "ASD": [
+        "ANY",
+        "BN",
+        "ID",
+        "KH",
+        "LA",
+        "MM",
+        "MY",
+        "PH",
+        "SG",
+        "TH",
+        "TL",
+        "VN"
+    ],
+    "AFN": [
+        "ANY",
+        "DZ",
+        "EG",
+        "LY",
+        "MA",
+        "SD",
+        "TN"
+    ],
+    "AFM": [
+        "ANY",
+        "AO",
+        "CD",
+        "CF",
+        "CG",
+        "CM",
+        "GA",
+        "GQ",
+        "ST",
+        "TD"
+    ],
+    "AFE": [
+        "ANY",
+        "BI",
+        "DJ",
+        "ER",
+        "ET",
+        "IO",
+        "KE",
+        "KM",
+        "MG",
+        "MU",
+        "MW",
+        "MZ",
+        "RE",
+        "RW",
+        "SC",
+        "SO",
+        "SS",
+        "TF",
+        "TZ",
+        "UG",
+        "YT",
+        "ZM",
+        "ZW"
+    ],
+    "AFW": [
+        "ANY",
+        "BF",
+        "BJ",
+        "CI",
+        "CV",
+        "GH",
+        "GM",
+        "GN",
+        "GW",
+        "LR",
+        "ML",
+        "MR",
+        "NE",
+        "NG",
+        "SH",
+        "SL",
+        "SN",
+        "TG"
+    ],
+    "AFS": [
+        "ANY",
+        "BW",
+        "LS",
+        "NA",
+        "SZ",
+        "ZA"
+    ],
+    "EUN": [
+        "ANY",
+        "AX",
+        "DK",
+        "EE",
+        "FI",
+        "FO",
+        "GB",
+        "GG",
+        "IE",
+        "IM",
+        "IS",
+        "JE",
+        "LT",
+        "LV",
+        "NO",
+        "SE",
+        "SJ"
+    ],
+    "EUE": [
+        "ANY",
+        "BG",
+        "BY",
+        "CZ",
+        "HU",
+        "MD",
+        "PL",
+        "RO",
+        "RU",
+        "SK",
+        "UA"
+    ],
+    "EUW": [
+        "ANY",
+        "AT",
+        "BE",
+        "CH",
+        "DE",
+        "FR",
+        "LI",
+        "LU",
+        "MC",
+        "NL"
+    ],
+    "EUS": [
+        "ANY",
+        "AD",
+        "AL",
+        "BA",
+        "CY",
+        "ES",
+        "GI",
+        "GR",
+        "HR",
+        "IT",
+        "ME",
+        "MK",
+        "MT",
+        "PT",
+        "RS",
+        "SI",
+        "SM",
+        "TR",
+        "VA",
+        "XK"
+    ],
+    "OCP": [
+        "ANY",
+        "AS",
+        "CK",
+        "NU",
+        "PF",
+        "PN",
+        "TK",
+        "TO",
+        "TV",
+        "WF",
+        "WS"
+    ],
+    "OCA": [
+        "ANY",
+        "AU",
+        "CC",
+        "CX",
+        "NF",
+        "NZ"
+    ],
+    "OCM": [
+        "ANY",
+        "FJ",
+        "NC",
+        "PG",
+        "SB",
+        "VU"
+    ],
+    "OCN": [
+        "ANY",
+        "FM",
+        "GU",
+        "KI",
+        "MH",
+        "MP",
+        "NR",
+        "PW"
+    ]
+}
+
+ALIASES: dict[str, str] = {
+    "uk": "GB",
+    "britain": "GB",
+    "england": "GB",
+    "usa": "US",
+    "america": "US",
+    "uae": "AE",
+    "dubai": "AE",
+    "saudi": "SA",
+    "ksa": "SA",
+    "holland": "NL",
+    "korea": "KR",
+    "south korea": "KR",
+    "us-west": "UB",
+    "us west": "UB",
+    "us-midwest": "UC",
+    "us midwest": "UC",
+    "us-southwest": "UD",
+    "us southwest": "UD",
+    "us-northeast": "UE",
+    "us northeast": "UE",
+    "us-southeast": "UF",
+    "us southeast": "UF",
+}
+
+REGION_BY_COUNTRY: dict[str, str] = {
+    country: region
+    for region, countries in COUNTRIES_BY_REGION.items()
+    for country in countries
+    if country != "ANY"
+}
+
+
+@dataclass(frozen=True)
+class GeoLocation:
+    country_code: str
+    region_code: str
+    country_name: str
+    region_name: str
+
+
+def label_for(code: str | None) -> str:
+    """Return human-readable label for a region, country, or tunnel code."""
+    if not code:
+        return "Unknown"
+    return NAMES.get(code.upper(), code)
+
+
+def find_region_for_country(country_code: str) -> str | None:
+    """Return AtomOS region code (e.g. EUW) for a country code (e.g. FR)."""
+    return REGION_BY_COUNTRY.get(country_code.upper())
+
+
+def resolve_country(query: str) -> GeoLocation | None:
+    """Resolve a country code, US subregion code, alias, or name to a GeoLocation."""
+    raw = query.strip()
+    if not raw:
+        return None
+
+    upper = raw.upper()
+    if upper in REGION_BY_COUNTRY:
+        region = REGION_BY_COUNTRY[upper]
+        return GeoLocation(
+            country_code=upper,
+            region_code=region,
+            country_name=label_for(upper),
+            region_name=label_for(region),
+        )
+
+    lower = raw.lower()
+    if lower in ALIASES:
+        code = ALIASES[lower]
+        region = REGION_BY_COUNTRY[code]
+        return GeoLocation(
+            country_code=code,
+            region_code=region,
+            country_name=label_for(code),
+            region_name=label_for(region),
+        )
+
+    # Exact case-insensitive name match
+    for code, region in REGION_BY_COUNTRY.items():
+        if NAMES.get(code, "").lower() == lower:
+            return GeoLocation(
+                country_code=code,
+                region_code=region,
+                country_name=label_for(code),
+                region_name=label_for(region),
+            )
+
+    # Prefix / substring match (prefer shortest name)
+    matches: list[tuple[int, str, str]] = []
+    for code, region in REGION_BY_COUNTRY.items():
+        name = NAMES.get(code, "")
+        if lower in name.lower():
+            priority = 0 if name.lower().startswith(lower) else 1
+            matches.append((priority, len(name), code))
+    if matches:
+        matches.sort()
+        code = matches[0][2]
+        region = REGION_BY_COUNTRY[code]
+        return GeoLocation(
+            country_code=code,
+            region_code=region,
+            country_name=label_for(code),
+            region_name=label_for(region),
+        )
+    return None
+
+
+def search_locations(query: str = "") -> list[GeoLocation]:
+    """Return all supported GeoLocations, optionally filtered by query."""
+    q = query.strip().lower()
+    results: list[GeoLocation] = []
+    for region, countries in COUNTRIES_BY_REGION.items():
+        rname = label_for(region)
+        for code in countries:
+            if code == "ANY":
+                continue
+            cname = label_for(code)
+            if not q or q in code.lower() or q in cname.lower() or q in region.lower() or q in rname.lower():
+                results.append(
+                    GeoLocation(
+                        country_code=code,
+                        region_code=region,
+                        country_name=cname,
+                        region_name=rname,
+                    )
+                )
+    return results
