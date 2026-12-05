@@ -126,6 +126,12 @@ dpn --json tunnels list | jq '.tunnels[] | select(.activeNum > 0) | .tunnelCode'
 
 ---
 
+## Using with AI Agents
+
+See [AGENT_GUIDE.md](AGENT_GUIDE.md) for a ready-to-paste system prompt so any AI coding/automation agent can manage your Deeper Connect safely via `dpn --json`.
+
+---
+
 ## Development & Testing
 
 ```bash
