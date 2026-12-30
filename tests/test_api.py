@@ -4,7 +4,7 @@ import httpx
 import pytest
 import respx
 
-from deepconnect.api import AtomOSClient, AuthenticationError, encrypt_password
+from deepconnect.api import AtomOSClient, AtomOSError, AuthenticationError, encrypt_password
 
 
 def test_encrypt_password_produces_valid_base64():
@@ -34,7 +34,13 @@ def test_login_and_get_info_and_tunnels():
         return_value=httpx.Response(
             200,
             json=[
-                {"tunnelCode": "FR", "regionCode": "EUW", "countryCode": "FR", "activeNum": 3, "activeIp": "82.66.26.62"}
+                {
+                    "tunnelCode": "FR",
+                    "regionCode": "EUW",
+                    "countryCode": "FR",
+                    "activeNum": 3,
+                    "activeIp": "198.51.100.42",
+                }
             ],
         )
     )
@@ -45,7 +51,7 @@ def test_login_and_get_info_and_tunnels():
         assert info.public_ip == "1.2.3.4"
         tunnels = client.list_tunnels()
         assert len(tunnels) == 1
-        assert tunnels[0]["activeIp"] == "82.66.26.62"
+        assert tunnels[0]["activeIp"] == "198.51.100.42"
 
 
 @respx.mock
@@ -80,6 +86,24 @@ def test_login_failure_raises():
     respx.post("http://34.34.34.34/api/admin/login").mock(
         return_value=httpx.Response(200, json={"success": False, "reason": "wrongPassword"})
     )
-    with AtomOSClient(host="http://34.34.34.34", username="admin", password="bad") as client:
-        with pytest.raises(AuthenticationError, match="wrongPassword"):
-            client.login()
+    with (
+        AtomOSClient(host="http://34.34.34.34", username="admin", password="bad") as client,
+        pytest.raises(AuthenticationError, match="wrongPassword"),
+    ):
+        client.login()
+
+
+@respx.mock
+def test_malformed_json_error_raises_atomos_error():
+    respx.get("http://34.34.34.34/api/info").mock(
+        return_value=httpx.Response(
+            502,
+            content=b"bad gateway",
+            headers={"Content-Type": "application/json"},
+        )
+    )
+    with (
+        AtomOSClient(host="http://34.34.34.34", cookies={"sid": "valid"}) as client,
+        pytest.raises(AtomOSError, match="API error 502"),
+    ):
+        client.get_info()

@@ -1,5 +1,9 @@
 # deepctl (`dpn`)
 
+[![CI](https://github.com/iamhsouna/deepctl/actions/workflows/ci.yml/badge.svg)](https://github.com/iamhsouna/deepctl/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A fast, modern, open-source community CLI for **Deeper Connect** devices running **AtomOS 2.x** (Mini, Pico, Air, SE, Lite).
 
 Rotate exit IPs in one command, switch countries by name or code, manage Smart/Direct routing rules, and monitor live traffic right from your terminal.
@@ -21,14 +25,16 @@ Rotate exit IPs in one command, switch countries by name or code, manage Smart/D
 
 ### With `uv` (recommended)
 ```bash
-uv tool install .
+uv tool install git+https://github.com/iamhsouna/deepctl.git
 ```
 
 ### With `pipx` or `pip`
 ```bash
-pipx install .
-# or
-pip install .
+pipx install git+https://github.com/iamhsouna/deepctl.git
+# or from a local clone:
+git clone https://github.com/iamhsouna/deepctl.git
+cd deepctl
+uv tool install .   # or: pip install .
 ```
 
 Both `deepctl` and `dpn` commands are installed.
@@ -128,7 +134,7 @@ dpn --json tunnels list | jq '.tunnels[] | select(.activeNum > 0) | .tunnelCode'
 
 ## Using with AI Agents
 
-See [AGENT_GUIDE.md](AGENT_GUIDE.md) for a ready-to-paste system prompt so any AI coding/automation agent can manage your Deeper Connect safely via `dpn --json`.
+See [AGENT_GUIDE.md](AGENT_GUIDE.md) for a ready-to-paste system prompt (or [AGENT_PROMPT_SHORT.md](AGENT_PROMPT_SHORT.md) for a one-liner) so any AI coding/automation agent can manage your Deeper Connect safely via `dpn --json`.
 
 ---
 
@@ -137,6 +143,7 @@ See [AGENT_GUIDE.md](AGENT_GUIDE.md) for a ready-to-paste system prompt so any A
 ```bash
 uv venv
 uv pip install -e ".[dev]"
+ruff check src tests
 pytest
 ```
 

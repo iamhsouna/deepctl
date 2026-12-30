@@ -155,7 +155,7 @@ NAMES: dict[str, str] = {
     "KW": "Kuwait",
     "KY": "Cayman Islands",
     "KZ": "Kazakhstan",
-    "KP": "North korea",
+    "KP": "North Korea",
     "LA": "Lao People's Democratic Republic",
     "LB": "Lebanon",
     "LC": "Saint Lucia",
@@ -250,7 +250,7 @@ NAMES: dict[str, str] = {
     "TG": "Togo",
     "TH": "Thailand",
     "TJ": "Tajikistan",
-    "TK": "Togo",
+    "TK": "Tokelau",
     "TL": "Timor-Leste",
     "TM": "Turkmenistan",
     "TN": "Tunisia",
@@ -697,8 +697,8 @@ def resolve_country(query: str) -> GeoLocation | None:
             )
 
     # Prefix / substring match (prefer shortest name)
-    matches: list[tuple[int, str, str]] = []
-    for code, region in REGION_BY_COUNTRY.items():
+    matches: list[tuple[int, int, str]] = []
+    for code in REGION_BY_COUNTRY:
         name = NAMES.get(code, "")
         if lower in name.lower():
             priority = 0 if name.lower().startswith(lower) else 1

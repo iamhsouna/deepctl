@@ -5,7 +5,7 @@ from __future__ import annotations
 import ipaddress
 import time
 from dataclasses import asdict
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any
 
 import typer
 from rich.live import Live
@@ -40,7 +40,10 @@ from deepconnect.geo import label_for, resolve_country, search_locations
 
 app = typer.Typer(
     name="dpn",
-    help="Community CLI for Deeper Connect (AtomOS 2.x) — quick IP switching, tunnel control, smart routing, and live monitoring.",
+    help=(
+        "Community CLI for Deeper Connect (AtomOS 2.x) — quick IP switching, "
+        "tunnel control, smart routing, and live monitoring."
+    ),
     no_args_is_help=True,
     rich_markup_mode="rich",
 )
@@ -81,15 +84,15 @@ def _version_callback(value: bool) -> None:
 @app.callback()
 def main(
     profile: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--profile", "-p", help="Saved device profile name (or DPN_PROFILE)."),
     ] = None,
     host: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--host", "-H", help="Override device URL/IP (e.g. http://34.34.34.34)."),
     ] = None,
     insecure: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option("--insecure", "-k", help="Skip TLS certificate verification for HTTPS."),
     ] = None,
     json_output: Annotated[
@@ -97,7 +100,7 @@ def main(
         typer.Option("--json", help="Output machine-readable JSON."),
     ] = False,
     version: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option("--version", "-V", callback=_version_callback, is_eager=True, help="Show CLI version."),
     ] = None,
 ) -> None:
@@ -171,7 +174,10 @@ def _find_tunnel(tunnels: list[dict[str, Any]], query: str) -> dict[str, Any] | 
     loc = resolve_country(q)
     if loc:
         for t in tunnels:
-            if str(t.get("tunnelCode", "")).upper() == loc.country_code or str(t.get("countryCode", "")).upper() == loc.country_code:
+            if (
+                str(t.get("tunnelCode", "")).upper() == loc.country_code
+                or str(t.get("countryCode", "")).upper() == loc.country_code
+            ):
                 return t
     return None
 
@@ -187,14 +193,16 @@ def _do_rotate(tunnel_query: str | None, refresh_first: bool, wait_seconds: floa
                 target = _find_tunnel(tunnels, tunnel_query)
                 if not target:
                     raise AtomOSError(
-                        f"Tunnel '{tunnel_query}' is not configured. Run `dpn tunnels list` or `dpn tunnels add {tunnel_query}`."
+                        f"Tunnel '{tunnel_query}' is not configured. "
+                        f"Run `dpn tunnels list` or `dpn tunnels add {tunnel_query}`."
                     )
             else:
                 active_code = dpn.get("tunnelCode") or ""
                 target = _find_tunnel(tunnels, active_code) if active_code and active_code != "ZZ" else None
                 if not target:
                     raise AtomOSError(
-                        "No active tunnel selected. Specify a tunnel (e.g. `dpn rotate FR`) or switch to a tunnel first."
+                        "No active tunnel selected. Specify a tunnel (e.g. `dpn rotate FR`) "
+                        "or switch to a tunnel first."
                     )
 
             code = str(target["tunnelCode"])
@@ -270,11 +278,15 @@ def _do_switch(
             if not target:
                 if not auto_add:
                     raise AtomOSError(
-                        f"Tunnel '{target_query}' is not configured yet. Re-run with `--add` or run `dpn tunnels add {target_query}`."
+                        f"Tunnel '{target_query}' is not configured yet. "
+                        f"Re-run with `--add` or run `dpn tunnels add {target_query}`."
                     )
                 loc = resolve_country(target_query)
                 if not loc:
-                    raise AtomOSError(f"Unknown country/region '{target_query}'. Run `dpn tunnels regions --search {target_query}`.")
+                    raise AtomOSError(
+                        f"Unknown country/region '{target_query}'. "
+                        f"Run `dpn tunnels regions --search {target_query}`."
+                    )
                 if not state.json_output:
                     console.print(f"[dim]Adding tunnel {loc.country_code} ({loc.country_name})...[/]")
                 add_res = client.add_tunnel(loc.region_code, loc.country_code)
@@ -335,19 +347,19 @@ def _do_switch(
 @app.command()
 def login(
     host: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--host", "-H", help=f"Device URL/IP (default: {DEFAULT_HOST})."),
     ] = None,
     username: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--user", "-u", help=f"Admin username (default: {DEFAULT_USERNAME})."),
     ] = None,
     password: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--password", "-P", help="Admin password (prompted if omitted)."),
     ] = None,
     profile: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--profile", "-p", help="Profile name to save (default: active profile)."),
     ] = None,
     insecure: Annotated[
@@ -450,7 +462,7 @@ def status(
 @app.command()
 def rotate(
     tunnel: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(help="Tunnel code or country name (defaults to active tunnel)."),
     ] = None,
     refresh: Annotated[
@@ -477,7 +489,7 @@ def switch(
         typer.Argument(help="Country code (FR, UF, AE) or name ('france', 'us west', 'japan')."),
     ],
     mode: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--mode", "-m", help="Routing mode: full or smart (keeps current mode if omitted)."),
     ] = None,
     add: Annotated[
@@ -485,7 +497,7 @@ def switch(
         typer.Option("--add", "-a", help="Automatically add the tunnel if not already configured."),
     ] = False,
     kill_switch: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option("--kill-switch/--no-kill-switch", help="Toggle DPN kill switch."),
     ] = None,
     check: Annotated[
@@ -500,15 +512,15 @@ def switch(
 @app.command()
 def mode(
     new_mode: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(help="Set DPN mode: full, smart, or disabled. Omit to view current mode."),
     ] = None,
     tunnel: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--tunnel", "-t", help="Tunnel code/name to use (or ZZ for none in smart mode)."),
     ] = None,
     kill_switch: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option("--kill-switch/--no-kill-switch", help="Enable or disable DPN kill switch."),
     ] = None,
 ) -> None:
@@ -676,7 +688,7 @@ def ip_show(
 @ip_app.command("rotate")
 def ip_rotate(
     tunnel: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(help="Tunnel code or country name (defaults to active tunnel)."),
     ] = None,
     refresh: Annotated[
@@ -703,7 +715,7 @@ def ip_switch(
         typer.Argument(help="Country code (FR, UF, AE) or name ('france', 'us west')."),
     ],
     mode: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--mode", "-m", help="Routing mode: full or smart."),
     ] = None,
     add: Annotated[
@@ -711,7 +723,7 @@ def ip_switch(
         typer.Option("--add", "-a", help="Add tunnel automatically if not configured."),
     ] = False,
     kill_switch: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option("--kill-switch/--no-kill-switch", help="Toggle DPN kill switch."),
     ] = None,
     check: Annotated[
@@ -765,9 +777,19 @@ def tunnels_add(
             if not res.get("success", True):
                 raise AtomOSError(f"Could not add tunnel {loc.country_code}: {res.get('reason', res)}")
             if state.json_output:
-                print_json({"ok": True, "regionCode": loc.region_code, "countryCode": loc.country_code, "country": loc.country_name})
+                print_json(
+                    {
+                        "ok": True,
+                        "regionCode": loc.region_code,
+                        "countryCode": loc.country_code,
+                        "country": loc.country_name,
+                    }
+                )
             else:
-                console.print(f"[bold green]✓[/] Added tunnel [bold cyan]{loc.country_code}[/] ({loc.country_name} / {loc.region_name})")
+                console.print(
+                    f"[bold green]✓[/] Added tunnel [bold cyan]{loc.country_code}[/] "
+                    f"({loc.country_name} / {loc.region_name})"
+                )
     except (AtomOSError, AuthenticationError, ConnectionError) as exc:
         _handle_error(exc)
 
@@ -803,7 +825,7 @@ def tunnels_remove(
 @tunnels_app.command("refresh")
 def tunnels_refresh(
     tunnel: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(help="Tunnel code/name to refresh (defaults to active tunnel)."),
     ] = None,
     all_tunnels: Annotated[
@@ -829,10 +851,16 @@ def tunnels_refresh(
                     raise AtomOSError("No active tunnel. Pass a tunnel code or `--all`.")
                 targets = [active]
 
-            results = []
+            results: list[dict[str, Any]] = []
             for code in targets:
                 res = client.refresh_tunnel(code)
-                results.append({"tunnelCode": code, "success": bool(res.get("success", True)), "reason": res.get("reason")})
+                results.append(
+                    {
+                        "tunnelCode": code,
+                        "success": bool(res.get("success", True)),
+                        "reason": res.get("reason"),
+                    }
+                )
 
             _persist_cookies(prof_name, client)
             if state.json_output:
@@ -840,7 +868,8 @@ def tunnels_refresh(
             else:
                 for r in results:
                     mark = "[bold green]✓[/]" if r["success"] else "[bold red]✗[/]"
-                    console.print(f"{mark} Refreshed [bold cyan]{r['tunnelCode']}[/] ({label_for(r['tunnelCode'])})")
+                    tcode = str(r["tunnelCode"])
+                    console.print(f"{mark} Refreshed [bold cyan]{tcode}[/] ({label_for(tcode)})")
     except (AtomOSError, AuthenticationError, ConnectionError) as exc:
         _handle_error(exc)
 
@@ -848,7 +877,7 @@ def tunnels_refresh(
 @tunnels_app.command("lb")
 def tunnels_lb(
     mode_name: Annotated[
-        Optional[str],
+        str | None,
         typer.Argument(help="Load balance mode: none, domain, random, or rr. Omit to view."),
     ] = None,
 ) -> None:
@@ -890,7 +919,7 @@ def tunnels_regions(
     """List or search supported countries and US subregions."""
     locs = search_locations(search)
     if state.json_output:
-        print_json([asdict(l) for l in locs])
+        print_json([asdict(loc) for loc in locs])
         return
     table = Table(title=f"Supported Locations ({len(locs)})", header_style="bold cyan")
     table.add_column("Code", style="bold")
@@ -923,7 +952,7 @@ def _detect_addr_type(address: str, explicit: str | None) -> str:
 def routes_query(
     address: Annotated[str, typer.Argument(help="Domain name or IP address to check.")],
     addr_type: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--type", "-t", help="Explicit type: domain or ip (auto-detected if omitted)."),
     ] = None,
 ) -> None:
@@ -949,7 +978,7 @@ def routes_query(
 @smart_routes_app.command("list")
 def smart_list(
     addr_type: Annotated[str, typer.Option("--type", "-t", help="domain or ip")] = "domain",
-    search: Annotated[Optional[str], typer.Option("--search", "-s", help="Filter entries")] = None,
+    search: Annotated[str | None, typer.Option("--search", "-s", help="Filter entries")] = None,
     limit: Annotated[int, typer.Option("--limit", "-n", help="Page size")] = 50,
 ) -> None:
     """List custom Smart Route (whitelist) rules."""
@@ -978,7 +1007,7 @@ def smart_list(
 def smart_add(
     address: Annotated[str, typer.Argument(help="Domain or IP to route through a tunnel.")],
     tunnel: Annotated[str, typer.Argument(help="Tunnel code or country name.")],
-    addr_type: Annotated[Optional[str], typer.Option("--type", "-t", help="domain or ip")] = None,
+    addr_type: Annotated[str | None, typer.Option("--type", "-t", help="domain or ip")] = None,
 ) -> None:
     """Add a domain or IP to Smart Route (whitelist)."""
     prof_name, client = _get_client()
@@ -994,7 +1023,9 @@ def smart_add(
             if state.json_output:
                 print_json({"ok": True, "address": address, "type": kind, "tunnelCode": tcode})
             else:
-                console.print(f"[bold green]✓[/] Routed [bold]{address}[/] via [bold cyan]{tcode}[/] ({label_for(tcode)})")
+                console.print(
+                    f"[bold green]✓[/] Routed [bold]{address}[/] via [bold cyan]{tcode}[/] ({label_for(tcode)})"
+                )
     except (AtomOSError, AuthenticationError, ConnectionError) as exc:
         _handle_error(exc)
 
@@ -1002,7 +1033,7 @@ def smart_add(
 @smart_routes_app.command("remove")
 def smart_remove(
     addresses: Annotated[list[str], typer.Argument(help="Domain(s) or IP(s) to remove.")],
-    addr_type: Annotated[Optional[str], typer.Option("--type", "-t", help="domain or ip")] = None,
+    addr_type: Annotated[str | None, typer.Option("--type", "-t", help="domain or ip")] = None,
 ) -> None:
     """Remove domain(s) or IP(s) from Smart Route (whitelist)."""
     prof_name, client = _get_client()
@@ -1024,7 +1055,7 @@ def smart_remove(
 @direct_routes_app.command("list")
 def direct_list(
     addr_type: Annotated[str, typer.Option("--type", "-t", help="domain or ip")] = "domain",
-    search: Annotated[Optional[str], typer.Option("--search", "-s", help="Filter entries")] = None,
+    search: Annotated[str | None, typer.Option("--search", "-s", help="Filter entries")] = None,
     limit: Annotated[int, typer.Option("--limit", "-n", help="Page size")] = 50,
 ) -> None:
     """List Direct Route (bypass/blacklist) rules."""
@@ -1050,7 +1081,7 @@ def direct_list(
 @direct_routes_app.command("add")
 def direct_add(
     address: Annotated[str, typer.Argument(help="Domain or IP to bypass DPN.")],
-    addr_type: Annotated[Optional[str], typer.Option("--type", "-t", help="domain or ip")] = None,
+    addr_type: Annotated[str | None, typer.Option("--type", "-t", help="domain or ip")] = None,
 ) -> None:
     """Add a domain or IP to Direct Route (bypass DPN)."""
     prof_name, client = _get_client()
@@ -1072,7 +1103,7 @@ def direct_add(
 @direct_routes_app.command("remove")
 def direct_remove(
     addresses: Annotated[list[str], typer.Argument(help="Domain(s) or IP(s) to remove.")],
-    addr_type: Annotated[Optional[str], typer.Option("--type", "-t", help="domain or ip")] = None,
+    addr_type: Annotated[str | None, typer.Option("--type", "-t", help="domain or ip")] = None,
 ) -> None:
     """Remove domain(s) or IP(s) from Direct Route (bypass DPN)."""
     prof_name, client = _get_client()
@@ -1155,7 +1186,8 @@ def devices_switch(
             if state.json_output:
                 print_json({"ok": True, "enabled": enabled})
             else:
-                console.print(f"[bold green]✓[/] Access Control {'[bold green]ENABLED[/]' if enabled else '[dim]DISABLED[/]'}")
+                status_text = "[bold green]ENABLED[/]" if enabled else "[dim]DISABLED[/]"
+                console.print(f"[bold green]✓[/] Access Control {status_text}")
     except (AtomOSError, AuthenticationError, ConnectionError) as exc:
         _handle_error(exc)
 

@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from deepconnect.config import AppConfig, Profile, load_config, resolve_profile, save_config, update_profile_cookies
+from deepconnect.config import (
+    AppConfig,
+    Profile,
+    load_config,
+    resolve_profile,
+    save_config,
+    update_profile_cookies,
+)
 
 
 def test_save_and_load_config(tmp_path: Path):

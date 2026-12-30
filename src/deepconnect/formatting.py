@@ -21,7 +21,7 @@ def print_json(data: Any) -> None:
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
-def format_bytes(num_bytes: int | float | None) -> str:
+def format_bytes(num_bytes: float | None) -> str:
     if num_bytes is None:
         return "0 B"
     value = float(num_bytes)

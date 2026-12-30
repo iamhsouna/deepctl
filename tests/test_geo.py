@@ -1,4 +1,9 @@
-from deepconnect.geo import find_region_for_country, label_for, resolve_country, search_locations
+from deepconnect.geo import (
+    find_region_for_country,
+    label_for,
+    resolve_country,
+    search_locations,
+)
 
 
 def test_resolve_exact_code():
@@ -32,6 +37,8 @@ def test_resolve_aliases_and_fuzzy_names():
 def test_labels_and_search():
     assert label_for("ZZ") == "None / Default"
     assert label_for("LL") == "Direct Access"
+    assert label_for("TG") == "Togo"
+    assert label_for("TK") == "Tokelau"
     assert find_region_for_country("JP") == "ASE"
     results = search_locations("united")
     codes = {r.country_code for r in results}

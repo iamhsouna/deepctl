@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 
 # Built-in AtomOS login RSA public key used by the AtomOS web frontend
 ATOMOS_RSA_PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
@@ -39,6 +40,8 @@ def encrypt_password(password: str, public_key_pem: str = ATOMOS_RSA_PUBLIC_KEY)
     if not password:
         return ""
     pub_key = serialization.load_pem_public_key(public_key_pem.encode("utf-8"))
+    if not isinstance(pub_key, RSAPublicKey):
+        raise AtomOSError("Configured AtomOS public key is not an RSA key.")
     ciphertext = pub_key.encrypt(
         password.encode("utf-8"),
         padding.OAEP(
@@ -90,7 +93,7 @@ class AtomOSClient:
     def __enter__(self) -> AtomOSClient:
         return self
 
-    def __exit__(self, *args: Any) -> None:
+    def __exit__(self, *args: object) -> None:
         self.close()
 
     def close(self) -> None:
@@ -151,11 +154,19 @@ class AtomOSClient:
         except httpx.HTTPError as exc:
             raise ConnectionError(f"Request to {self.host}{path} failed: {exc}") from exc
 
-        if resp.status_code == 401 or (
-            resp.headers.get("content-type", "").startswith("application/json")
-            and isinstance(resp.json(), dict)
-            and resp.json().get("notAuthenticated")
+        is_unauthenticated = resp.status_code == 401
+        if (
+            not is_unauthenticated
+            and resp.headers.get("content-type", "").startswith("application/json")
+            and resp.content
         ):
+            try:
+                parsed = resp.json()
+                is_unauthenticated = isinstance(parsed, dict) and bool(parsed.get("notAuthenticated"))
+            except ValueError:
+                pass
+
+        if is_unauthenticated:
             if retry_auth and self.password:
                 self.login()
                 return self._request(method, path, params=params, json_body=json_body, retry_auth=False)
